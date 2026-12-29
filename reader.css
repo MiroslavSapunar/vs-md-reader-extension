@@ -63,7 +63,7 @@
 :root {
   --r-sans: "Roboto", system-ui, -apple-system, sans-serif;
   --r-display: "Montserrat", var(--r-sans);
-  --r-mono: Menlo, "SF Mono", Monaco, monospace;
+  --r-mono: Menlo, "SF Mono", Monaco, Consolas, monospace;
   /* extension.js overrides these three with the mdReader.fontSize, textWidth and columnWidth settings. */
   --r-size: 17px;
   --r-measure: 64ch; /* column: text */

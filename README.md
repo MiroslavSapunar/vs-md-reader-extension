@@ -1,13 +1,13 @@
 # Markdown Reader
 
-A local VS Code extension that restyles the built-in Markdown preview (⇧⌘V, ⌘K V) for long reading: Roboto body, Montserrat headings, Menlo in always-dark code blocks, task-list checkboxes, a preview-only light/dark switch and a paper-page layout. Plain CSS and JS, no build, no dependencies. Fonts are bundled (OFL 1.1, `fonts/OFL-*.txt`).
+A local VS Code extension that restyles the built-in Markdown preview (⇧⌘V, ⌘K V) for long reading: Roboto body, Montserrat headings, Menlo (Consolas on Windows) in always-dark code blocks, task-list checkboxes, a preview-only light/dark switch and a paper-page layout. Plain CSS and JS, no build, no dependencies. Fonts are bundled (OFL 1.1, `fonts/OFL-*.txt`).
 
 ## Use
 
 | Command palette: "Markdown Reader: …" | Key |
 |---|---|
-| Toggle Light/Dark | ⌥⌘L |
-| Toggle Paper Layout | ⌥⌘P |
+| Toggle Light/Dark | ⌥⌘L / Ctrl+Alt+L |
+| Toggle Paper Layout | ⌥⌘P / Ctrl+Alt+P |
 
 - Keys work while the preview tab is focused. Light/Dark changes only the preview. Toggling back to the editor theme's own mode returns to following the VS Code theme. The choice persists.
 - Column (default): text about 79 characters wide; tables, code and diagrams grow past it when they need to, then scroll sideways. Paper: everything inside a 64ch page on a darker surround.
@@ -34,7 +34,7 @@ code --install-extension md-reader-0.2.0.vsix --force
 
 Then **Developer: Reload Window**: the preview loads markdown-it plugins once per window.
 
-On another machine, copy the `.vsix` over and run only the second command. Settings Sync carries the settings, not the extension.
+On another machine, download the `.vsix` from the repo's Releases page and run only the second command. On Windows with WSL, run it twice: in PowerShell for Windows folders, and in the WSL terminal for WSL folders. Settings Sync carries the settings, not the extension.
 
 ## Edit
 
