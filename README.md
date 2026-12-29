@@ -10,20 +10,37 @@ A local VS Code extension that restyles the built-in Markdown preview (⇧⌘V, 
 | Toggle Paper Layout | ⌥⌘P |
 
 - Keys work while the preview tab is focused. Light/Dark changes only the preview. Toggling back to the editor theme's own mode returns to following the VS Code theme. The choice persists.
-- Column (default): an 80ch column, set by the `mdReader.columnWidth` setting; wide tables and long code lines scroll sideways inside it. Paper: a 64ch page on a darker surround.
+- Column (default): text about 79 characters wide; tables, code and diagrams grow past it when they need to, then scroll sideways. Paper: everything inside a 64ch page on a darker surround.
+- Works in Restricted Mode (untrusted folders).
+
+## Settings
+
+Changes apply to an open preview straight away.
+
+| Setting | Default | Range | Controls |
+|---|---|---|---|
+| `mdReader.textWidth` | 64 | 40-200 | Text width in the column layout, in `ch`. One `ch` holds about 1.2 characters |
+| `mdReader.columnWidth` | 80 | 40-200 | How wide tables, code and diagrams may grow in the column layout, in `ch` |
+| `mdReader.fontSize` | 17 | 10-40 | Text size in px, both layouts. Headings, code and widths scale with it |
+
+VS Code's own `markdown.preview.fontSize`, `lineHeight` and `fontFamily` have no effect on the text here.
 
 ## Install / reinstall
 
 ```bash
 pnpm dlx @vscode/vsce@4.0.0 package --no-dependencies --skip-license --allow-missing-repository
-code --install-extension md-reader-0.1.0.vsix --force
+code --install-extension md-reader-0.2.0.vsix --force
 ```
 
 Then **Developer: Reload Window**: the preview loads markdown-it plugins once per window.
 
+On another machine, copy the `.vsix` over and run only the second command. Settings Sync carries the settings, not the extension.
+
 ## Edit
 
-Sizes, widths and colours are custom properties at the top of `reader.css`. Open `specimen.md` with ⇧⌘V to check every element after a change.
+Colours, fonts and the paper width are custom properties at the top of `reader.css`; the defaults and ranges of the three settings live in `package.json` and `extension.js`.
+
+After a change, or on a new machine, open `checks.md` with ⇧⌘V: each section says what you should see. `specimen.md` is long prose, for judging size and width.
 
 ## Relies on
 

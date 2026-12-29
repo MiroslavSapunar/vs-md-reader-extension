@@ -2,7 +2,7 @@
   "name": "md-reader",
   "displayName": "Markdown Reader",
   "description": "PDF-like reading styles for the built-in Markdown preview, with a reader-only light/dark and paper switch.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "miroslav",
   "private": true,
   "engines": {
@@ -12,6 +12,11 @@
     "Themes"
   ],
   "main": "./extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
   "contributes": {
     "markdown.previewStyles": [
       "./reader.css"
@@ -20,12 +25,26 @@
     "configuration": {
       "title": "Markdown Reader",
       "properties": {
+        "mdReader.textWidth": {
+          "type": "number",
+          "default": 64,
+          "minimum": 40,
+          "maximum": 200,
+          "markdownDescription": "Width of the text in the column layout, in CSS `ch`. A line holds about 1.2 characters per `ch`, so 64 is roughly 79 characters."
+        },
         "mdReader.columnWidth": {
           "type": "number",
           "default": 80,
           "minimum": 40,
           "maximum": 200,
-          "markdownDescription": "Maximum line length of the column layout, in characters (CSS `ch`). The paper layout keeps its own width."
+          "markdownDescription": "How wide tables, code blocks and diagrams may grow in the column layout, in CSS `ch`. The text keeps `#mdReader.textWidth#`; the paper layout keeps its own width."
+        },
+        "mdReader.fontSize": {
+          "type": "number",
+          "default": 17,
+          "minimum": 10,
+          "maximum": 40,
+          "markdownDescription": "Text size in pixels, in both layouts. Headings, code and widths scale with it."
         }
       }
     },

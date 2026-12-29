@@ -64,10 +64,12 @@
   --r-sans: "Roboto", system-ui, -apple-system, sans-serif;
   --r-display: "Montserrat", var(--r-sans);
   --r-mono: Menlo, "SF Mono", Monaco, monospace;
+  /* extension.js overrides these three with the mdReader.fontSize, textWidth and columnWidth settings. */
   --r-size: 17px;
-  --r-code-size: 14px;
+  --r-measure: 64ch; /* column: text */
+  --r-wide: 80ch; /* column: limit for tables, code and diagrams */
+  --r-code-size: calc(var(--r-size) * 14 / 17);
   --r-leading: 1.6;
-  --r-measure: 80ch; /* column; extension.js overrides it with the mdReader.columnWidth setting */
   --r-measure-paper: 64ch;
   /* Code blocks are dark in both modes. One Dark Pro. */
   --hl-fg: #abb2bf;
@@ -125,6 +127,13 @@ html:has(.md-reader-state[data-mode="dark"]) {
 
 /* ---------- Page and layout ---------- */
 
+/* A registered length: `ch` resolves once, in the body font, not again in each heading's font. */
+@property --r-text-width {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 html:root {
   background: var(--r-paper);
   padding: 0;
@@ -143,10 +152,24 @@ html body {
 }
 
 html .markdown-body {
+  --r-text-width: var(--r-measure);
   box-sizing: content-box;
-  max-width: var(--r-measure);
+  max-width: max(var(--r-measure), var(--r-wide));
   margin: 0 auto;
   padding: 3rem 1.75rem 6rem;
+}
+
+/* Text keeps its own width in the middle; tables, code and diagrams grow past it when their content needs to. */
+html:root .markdown-body > * {
+  box-sizing: border-box;
+  max-width: var(--r-text-width);
+  margin-inline: auto;
+}
+
+html:root .markdown-body > :is(pre, .md-reader-table) {
+  width: fit-content;
+  min-width: min(100%, var(--r-text-width));
+  max-width: 100%;
 }
 
 /* Paper: a card on a darker surround. */
@@ -155,6 +178,7 @@ html:has(.md-reader-state[data-layout="paper"]) {
 }
 
 html:has(.md-reader-state[data-layout="paper"]) .markdown-body {
+  --r-text-width: var(--r-measure-paper);
   max-width: var(--r-measure-paper);
   background: var(--r-paper);
   margin: 2.5rem auto 4rem;
@@ -176,7 +200,8 @@ html ::selection {
 
 /* ---------- Text ---------- */
 
-html .markdown-body > .md-reader-state + * {
+/* First block. The built-in mermaid support puts its config span after the state marker. */
+html .markdown-body > :is(.md-reader-state, .md-reader-state + #markdown-mermaid) + * {
   margin-top: 0;
 }
 
@@ -334,16 +359,24 @@ html .markdown-body code {
 }
 
 html .markdown-body :not(pre) > code {
+  color: inherit;
   background: var(--r-inline-code-bg);
   padding: 0.12em 0.38em;
   border-radius: 4px;
+}
+
+html .markdown-body kbd {
+  color: inherit;
+  background: var(--r-inline-code-bg);
+  border-color: var(--r-rule-strong);
+  box-shadow: none;
 }
 
 html body .markdown-body pre,
 html body.wordWrap .markdown-body pre {
   font-size: var(--r-code-size);
   line-height: 1.5;
-  margin: 0 0 1.25em;
+  margin-block: 0 1.25em; /* not the shorthand: it would undo the centring above */
   padding: 1em 1.25em;
   background: var(--r-code-bg);
   border: 1px solid var(--r-code-border);
@@ -369,25 +402,25 @@ html .markdown-body .code-block-copy-button {
   color: var(--hl-comment);
 }
 
-/* Syntax colours (highlight.js classes). */
-html .hljs [class^="hljs-"] { color: inherit; }
-html .hljs :is(.hljs-comment, .hljs-quote) { color: var(--hl-comment); font-style: italic; }
-html .hljs :is(.hljs-doctag, .hljs-keyword, .hljs-formula) { color: var(--hl-keyword); }
-html .hljs :is(.hljs-section, .hljs-name, .hljs-selector-tag, .hljs-deletion, .hljs-subst, .hljs-tag) { color: var(--hl-red); }
-html .hljs .hljs-literal { color: var(--hl-cyan); }
-html .hljs :is(.hljs-string, .hljs-regexp, .hljs-addition, .hljs-attribute, .hljs-meta .hljs-string) { color: var(--hl-green); }
-html .hljs :is(.hljs-attr, .hljs-variable, .hljs-template-variable, .hljs-type, .hljs-selector-class, .hljs-selector-attr, .hljs-selector-pseudo, .hljs-number) { color: var(--hl-orange); }
-html .hljs :is(.hljs-symbol, .hljs-bullet, .hljs-link, .hljs-meta, .hljs-selector-id, .hljs-title) { color: var(--hl-blue); }
-html .hljs :is(.hljs-built_in, .hljs-title.class_, .hljs-class .hljs-title) { color: var(--hl-yellow); }
-html .hljs .hljs-emphasis { font-style: italic; }
-html .hljs .hljs-strong { font-weight: 700; }
-html .hljs .hljs-link { text-decoration: underline; }
+/* Syntax colours (highlight.js classes; the built-in preview puts no .hljs class on fences). */
+html .markdown-body pre [class^="hljs-"] { color: inherit; }
+html .markdown-body pre :is(.hljs-comment, .hljs-quote) { color: var(--hl-comment); font-style: italic; }
+html .markdown-body pre :is(.hljs-doctag, .hljs-keyword, .hljs-formula) { color: var(--hl-keyword); }
+html .markdown-body pre :is(.hljs-section, .hljs-name, .hljs-selector-tag, .hljs-deletion, .hljs-subst, .hljs-tag) { color: var(--hl-red); }
+html .markdown-body pre .hljs-literal { color: var(--hl-cyan); }
+html .markdown-body pre :is(.hljs-string, .hljs-regexp, .hljs-addition, .hljs-attribute, .hljs-meta .hljs-string) { color: var(--hl-green); }
+html .markdown-body pre :is(.hljs-attr, .hljs-variable, .hljs-template-variable, .hljs-type, .hljs-selector-class, .hljs-selector-attr, .hljs-selector-pseudo, .hljs-number) { color: var(--hl-orange); }
+html .markdown-body pre :is(.hljs-symbol, .hljs-bullet, .hljs-link, .hljs-meta, .hljs-selector-id, .hljs-title) { color: var(--hl-blue); }
+html .markdown-body pre :is(.hljs-built_in, .hljs-title.class_, .hljs-class .hljs-title) { color: var(--hl-yellow); }
+html .markdown-body pre .hljs-emphasis { font-style: italic; }
+html .markdown-body pre .hljs-strong { font-weight: 700; }
+html .markdown-body pre .hljs-link { text-decoration: underline; }
 
 /* ---------- Tables ---------- */
 
 html .markdown-body .md-reader-table {
   overflow-x: auto;
-  margin: 0 0 1.25em;
+  margin-bottom: 1.25em;
 }
 
 html .markdown-body table {
@@ -413,6 +446,20 @@ html .markdown-body th {
 
 html .markdown-body tbody tr:nth-child(even) {
   background: var(--r-zebra);
+}
+
+/* Front matter: keys only as wide as they need, one rule per row. */
+html .markdown-body table.frontmatter {
+  margin-bottom: 2em;
+}
+
+html .markdown-body table.frontmatter :is(th, td) {
+  border-bottom: 1px solid var(--r-rule);
+}
+
+html .markdown-body table.frontmatter th {
+  width: 1%;
+  white-space: nowrap;
 }
 
 /* ---------- Mermaid ---------- */

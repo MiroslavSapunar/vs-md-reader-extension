@@ -1,3 +1,9 @@
+---
+title: Specimen
+status: reference
+tags: [reader, styles]
+---
+
 # Specimen: A Field Guide to Small Key-Value Stores
 
 This document exists to exercise the reader styles. The prose is generic on purpose: it reads like a long reference note, with paragraphs of realistic length, nested lists, a wide table, several languages of code, a blockquote, and two diagrams. Open it with ⇧⌘V and toggle light, dark and paper to judge size, weight and width.
